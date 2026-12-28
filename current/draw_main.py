@@ -43,8 +43,9 @@ def one():
  txt(.5,.872,f'{z.sum()} labeled parent compounds',9,weight='bold',color=blue)
  for x,k,t,c in [(.17,'development','Development',grey),(.5,'strict_holdout','New scaffold',blue),(.83,'new_entity_seen_scaffold','New compound, known scaffold',grey)]:
   arrow((.5,.84),(x,.777));box(x,.703,.308,.127,f'{t}\n{z[k]} compounds',c)
- txt(.5,.59,f"Strict tests: SR-ARE (n = {(v.assay=='SR-ARE').sum()}) and SR-MMP (n = {(v.assay=='SR-MMP').sum()}) shared compounds")
- txt(.5,.54,f'{v.parent_key.nunique()} distinct compounds on {v.scaffold.nunique()} scaffolds',8.6,weight='bold')
+ common=len(set(v[v.assay=='SR-ARE'].parent_key)&set(v[v.assay=='SR-MMP'].parent_key))
+ txt(.5,.593,f"Strict tests: SR-ARE (n = {(v.assay=='SR-ARE').sum()}) and SR-MMP (n = {(v.assay=='SR-MMP').sum()})")
+ txt(.5,.541,f'{common} compounds in both assays, {v.parent_key.nunique()} in at least one ({v.scaffold.nunique()} scaffolds)',8.6,weight='bold')
  txt(.02,.449,'b   Laboratory and cell line comparisons',10,'left',weight='bold')
  box(.184,.30,.322,.17,'Model development\nFMP, IMTM and MEDINA\nHepG2',grey)
  for yy,s,c in [(.368,'External test     USC  ·  HepG2',blue),(.233,'Paired test     FMP  ·  HepG2 and U2OS',teal)]:
@@ -191,7 +192,7 @@ def coverage():
    records.append(row)
   for r in records[-2:]:r.update(common=len(sets[0]&sets[1]))
  pd.DataFrame(records).to_csv(out/'Figure_3_counts.csv',index=False)
- f=plt.figure(figsize=(6.5,4.65))
+ f=plt.figure(figsize=(6.5,5.48))
  dark='#203746'
  def panel(rect,tag,title,rows,cols,pal,ticks,unit,labels):
   ax=f.add_axes(rect)
@@ -210,16 +211,21 @@ def coverage():
     ax.text(offset+v/2,1-j,str(v),ha='center',va='center',fontsize=8.2,color='white' if color!=light else dark,fontweight='bold')
     offset+=v
    ax.text(offset+ticks[-1]*.021,1-j,str(offset),va='center',fontsize=8.5,color=dark,fontweight='bold')
-  f.text(.017,rect[1]+rect[3]+.057,tag,fontsize=10.2,weight='bold')
-  f.text(.062,rect[1]+rect[3]+.057,title,fontsize=9.0,weight='bold')
-  f.text(.968,rect[1]+rect[3]+.057,unit,fontsize=8.2,ha='right',color='#425760')
+  f.text(.017,rect[1]+rect[3]+.049,tag,fontsize=10.2,weight='bold')
+  f.text(.062,rect[1]+rect[3]+.049,title,fontsize=9.0,weight='bold')
+  f.text(.968,rect[1]+rect[3]+.049,unit,fontsize=8.2,ha='right',color='#425760')
   handles=[mpl.patches.Patch(fc=c,label=l) for l,c in zip(labels,pal)]
   ax.legend(handles=handles,ncol=len(cols),loc='lower left',bbox_to_anchor=(-.012,.99),handlelength=1.25,handleheight=.8,borderpad=0,handletextpad=.5,columnspacing=1.8,fontsize=8)
  light='#BFD9DA'
  for j,(tag,lab0,ticks) in enumerate([('a','Nuclear receptors, FMP-U2OS',np.arange(0,101,20)),('b','Broad',np.arange(0,551,100))]):
   pair=records[2*j:2*j+2]
-  panel([.207,.727-j*.329,.745,.174],tag,lab0+f"  ({pair[0]['tests']:,} tests)",pair,['distinct','repeat'],[blue,light],ticks,'Active compound–assay pairs',['First hit per compound','Additional hits on the same compounds'])
- panel([.207,.07,.745,.174],'c','Overlap across receptor groups, FMP-U2OS',records[:2],['rxr_only','both','other_only'],[purple,teal,light],np.arange(0,31,5),'Distinct active compounds',['RXR only','Both groups','Other receptors only'])
+  panel([.207,.773-j*.362,.745,.144],tag,lab0+f"  ({pair[0]['tests']:,} tests)",pair,['distinct','repeat'],[blue,light],ticks,'Active compound–assay pairs',['First hit per compound','Additional hits on the same compounds'])
+  shared=pair[0]['common']
+  values=[pair[0]['distinct']-shared,shared,pair[1]['distinct']-shared]
+  f.text(.062,.695-j*.362,'Distinct actives',va='center',weight='bold',fontsize=8.2,color=dark)
+  for pos,label,value in zip([.242,.487,.68],['Baseline only','Shared','Augmented list only'],values):
+   f.text(pos,.695-j*.362,f'{label}  {value}',va='center',fontsize=8.2,color=dark)
+ panel([.207,.054,.745,.144],'c','Overlap across receptor groups, FMP-U2OS',records[:2],['rxr_only','both','other_only'],[purple,teal,light],np.arange(0,31,5),'Distinct active compounds',['RXR only','Both groups','Other receptors only'])
  save(f,3)
 
 

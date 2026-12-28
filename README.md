@@ -2,18 +2,42 @@
 
 The original comparison tested two model-selection rules. The post hoc analyses distinguish hits across assays from the number of distinct active compounds, at equal testing capacity.
 
-## Reproduce the revised comparisons
+## Code and data availability
 
-Use Python 3.13 with the dependencies below. Obtain Additional_file_3.zip from the study materials and place the intact archive in the repository root. From that directory run
+This repository provides the analysis and plotting code. The article has one supplementary PDF with methods, figures S1–S7 and tables S1–S43. The revised per-compound predictions, intermediate tables, plotting inputs and local workbooks are not distributed here or with that PDF. The public repository alone cannot replay all revised results. The older snapshots in `reference_results/` cover only the earlier analysis.
+
+### Checks available with a fresh clone
+
+Install the dependencies as described below. Run `python -m unittest discover -s tests -v` for the original release checks. These tests do not validate the revised predictive comparisons.
+
+### Replaying the revised comparisons with local inputs
+
+If you have the original local fixed-prediction archive, run the following from the repository root, replacing the path with its actual location:
 
 ```text
-python -m pip install -r requirements.txt
-python current/reproduce.py Additional_file_3.zip
+python current/reproduce.py /path/to/predictions.zip
 ```
 
-The command checks the archived input hashes, reconstructs screening lists from saved predictions, verifies key summaries, and generates Figures 1–6 and S6 under `outputs/revised/plots/`. It does not retrain models. S1–S5 correspond to the original supplementary plots. S7 was Figure 4 in the original series. Additional file 2 includes their source data. Table 3 uses the lists and the two reassignment estimates from Additional file 3. Use the supplementary methods for table definitions.
+The command verifies the local bundle against its SHA256.json file and copies the CSV inputs under current/ into a new output directory. It reconstructs the selected lists, checks key summaries, and generates Figures 1–6 and S6 in outputs/revised/plots/. Choose a fresh directory with --out for another run. The replay reads fitted predictions and previously calculated reassignment estimates. It does not retrain models or repeat the reassignment simulation.
 
-The code repository excludes the revised data archive and raw external inputs. The original tests below can run without Additional file 3.
+For Figure S2, the second argument below must contain Figure_S2_a.csv and Figure_S2_b.csv from the local paired contrasts. The script writes PDF, SVG and TIFF copies.
+
+```text
+python current/draw_s2.py outputs/s2 /path/to/Figure_source_data
+```
+
+### Source map
+
+| Purpose | Files |
+| --- | --- |
+| Revised selection lists and checks of saved predictions | [replay.py](current/replay.py), [check_results.py](current/check_results.py) |
+| Current main figures and Figure S6 | [draw_main.py](current/draw_main.py) |
+| Figure S2 | [draw_s2.py](current/draw_s2.py) |
+| Historical stress assays and earlier receptor extension | [stress comparisons](analysis/stress_comparisons/) |
+| Selection-rule simulations | [run_simulations.py](analysis/EUOS_locked_fusion_evaluation_2026-09-21_v2/run_simulations.py) |
+| Optional extraction from an existing local indexed workbook | [restore.py](tools/restore.py) |
+
+The workbook utility is intended only for users who already have the study workbooks. It verifies the uncompressed input contents and restores the original directory structure. It does not supply missing study data. It is not needed for the public release tests.
 
 ## Analytical source
 
@@ -22,10 +46,10 @@ The code repository excludes the revised data archive and raw external inputs. T
 - `analysis/release14` contains revised structure joins, grading, model fitting and uncertainty calculations. Obtain the release 14 full archive at https://data.evebio.org/ and place it at `data/evebio_data_release14.zip`.
 - `analysis/follow_up` contains the fixed-compound RXR analyses, missing-outcome bounds, stability checks and recalibration.
 
-These scripts document the analytical stages. Full training depends on external data, preceding results and project-specific intermediate snapshots. Use the bounded workflow above for reproduction from predictions. The earlier 13-assay analysis is historical. The current receptor analysis uses nine eligible modes and 140 tests. The provenance manifest covers the original release.
+These scripts document the analytical stages. Full training depends on external data, preceding results and project-specific intermediate snapshots. The workflow above requires local predictions. The earlier 13-assay analysis is historical. The current receptor analysis uses nine eligible modes and 140 tests. The provenance manifest covers the original release.
 
 
-## Original release and installation
+## Installation and original release
 
 Use Python 3.13 and an isolated environment. Install the tested dependency versions:
 
@@ -51,7 +75,7 @@ python figures/build_figures_v81.py
 
 TIFF (600 dpi), PDF and SVG outputs appear in `outputs/Figures/`. Panel-level source data and PNG previews appear in `outputs/figure_build/`. This path replots supplied results; it does **not** rerun model training. Use a separate fresh clone for a raw-data rerun, following the [reproduction guide](docs/REPRODUCING.md).
 
-## Original analysis layout
+## Original analysis layout (historical numbering)
 
 | Directory | Purpose |
 | --- | --- |

@@ -10,10 +10,12 @@ import zipfile
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('archive', type=Path)
+    parser.add_argument('archive', type=Path, help='Local fixed-prediction ZIP, not distributed with the article or repository')
     parser.add_argument('--out', type=Path, default=Path('outputs/revised'))
     args = parser.parse_args()
     archive = args.archive.resolve()
+    if not archive.is_file():
+        parser.error("Local prediction archive not found. See README.md for data requirements.")
     work = args.out.resolve()
     work.mkdir(parents=True, exist_ok=False)
     with zipfile.ZipFile(archive) as bundle:
